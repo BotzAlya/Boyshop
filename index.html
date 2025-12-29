@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimePay E-Wallet | Auto Payment System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gojo-blue: #4a6fff;
+            --venus-pink: #ff6b9d;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --light-text: #f1f5f9;
+            --accent: #8b5cf6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #2d1b69 100%);
+            color: var(--light-text);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .anime-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            background-image: url('https://i.pinimg.com/736x/11/55/60/11556057f58b8b6e55496ad2dba52d1d.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Header & Profile */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 32px;
+            color: var(--gojo-blue);
+            background: rgba(74, 111, 255, 0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-text h1 {
+            font-size: 28px;
+            background: linear-gradient(to right, var(--gojo-blue), var(--venus-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-text p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--venus-pink);
+            box-shadow: 0 0 15px rgba(255, 107, 157, 0.5);
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .profile-info p {
+            font-size: 14px;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Wallet Balance */
+        .wallet-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .balance-title {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .refresh-btn {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .balance-amount {
+            font-size: 42px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            background: linear-gradient(to right, var(--gojo-blue), var(--venus-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Payment Methods */
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .payment-method {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            width: 45%;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .payment-method:hover {
+            border-color: var(--gojo-blue);
+            transform: translateY(-5px);
+        }
+        
+        .method-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: var(--gojo-blue);
+        }
+        
+        .method-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .method-desc {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        /* Products Section */
+        .products-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--venus-pink);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--venus-pink);
+            box-shadow: 0 10px 20px rgba(255, 107, 157, 0.2);
+        }
+        
+        .product-icon {
+            font-size: 28px;
+            color: var(--venus-pink);
+            margin-bottom: 15px;
+        }
+        
+        .product-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .product-desc {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .product-price {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--gojo-blue);
+            margin-bottom: 15px;
+        }
+        
+        /* Auto Payment Button */
+        .auto-pay-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(to right, var(--gojo-blue), var(--venus-pink));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .auto-pay-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(74, 111, 255, 0.4);
+        }
+        
+        /* Payment Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .payment-details {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+        
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: #f5f5f5;
+            margin: 0 auto 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+            flex-direction: column;
+        }
+        
+        .account-info {
+            background: rgba(74, 111, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            font-size: 14px;
+        }
+        
+        .developer {
+            color: var(--venus-pink);
+            font-weight: bold;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .payment-methods {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .payment-method {
+                width: 100%;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .balance-amount {
+                font-size: 32px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="anime-bg"></div>
+    
+    <div class="container">
+        <!-- Header dengan profil anime -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>AnimePay E-Wallet</h1>
+                    <p>Auto Payment System | Malaysia</p>
+                </div>
+            </div>
+            
+            <div class="profile">
+                <div class="avatar">
+                    <img src="https://i.pinimg.com/736x/86/9f/4d/869f4d8ef5a70cf05cc1d4b9990a8933.jpg" alt="Venus Anime">
+                </div>
+                <div class="profile-info">
+                    <h3>Venus Anime</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Malaysia</p>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Wallet Balance -->
+        <section class="wallet-section">
+            <div class="balance-header">
+                <div class="balance-title">Baki Dompet Anda</div>
+                <button class="refresh-btn" id="refreshBalance">
+                    <i class="fas fa-sync-alt"></i> Segar Semula
+                </button>
+            </div>
+            
+            <div class="balance-amount" id="balanceAmount">RM 248.50</div>
+            
+            <div class="payment-methods">
+                <div class="payment-method" id="tngoMethod">
+                    <div class="method-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="method-title">Touch 'n Go</div>
+                    <div class="method-desc">Pembayaran Pantas & Selamat</div>
+                    <button class="auto-pay-btn" onclick="showPaymentModal()">
+                        <i class="fas fa-zap"></i> Auto Payment
+                    </button>
+                </div>
+                
+                <div class="payment-method">
+                    <div class="method-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <div class="method-title">QR Code</div>
+                    <div class="method-desc">Scan & Bayar</div>
+                    <button class="auto-pay-btn" onclick="showQRPayment()">
+                        <i class="fas fa-camera"></i> Bayar QR
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Products/Services Section -->
+        <section class="products-section">
+            <h2 class="section-title">
+                <i class="fas fa-shopping-cart"></i> Perkhidmatan & Barang
+            </h2>
+            
+            <div class="products-grid">
+                <!-- Product 1 -->
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <h3 class="product-title">Unbanned WhatsApp</h3>
+                    <p class="product-desc">Penyelesaian unbanned WhatsApp Malaysia. Proses cepat dalam 1-2 jam.</p>
+                    <div class="product-price">RM 25.00</div>
+                    <button class="auto-pay-btn" onclick="selectProduct('Unbanned WhatsApp', 25)">
+                        <i class="fas fa-bolt"></i> Auto Payment
+                    </button>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-sim-card"></i>
+                    </div>
+                    <h3 class="product-title">Nombor WhatsApp Malaysia</h3>
+                    <p class="product-desc">Nombor Malaysia baru untuk WhatsApp. Sedia digunakan segera.</p>
+                    <div class="product-price">RM 15.00</div>
+                    <button class="auto-pay-btn" onclick="selectProduct('Nombor WhatsApp Malaysia', 15)">
+                        <i class="fas fa-bolt"></i> Auto Payment
+                    </button>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3 class="product-title">Top Up Game Anime</h3>
+                    <p class="product-desc">Top up untuk game anime popular: Genshin Impact, Honkai, dll.</p>
+                    <div class="product-price">RM 50.00</div>
+                    <button class="auto-pay-btn" onclick="selectProduct('Top Up Game Anime', 50)">
+                        <i class="fas fa-bolt"></i> Auto Payment
+                    </button>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3 class="product-title">Premium Anime Account</h3>
+                    <p class="product-desc">Akses premium ke platform anime dengan koleksi eksklusif.</p>
+                    <div class="product-price">RM 35.00</div>
+                    <button class="auto-pay-btn" onclick="selectProduct('Premium Anime Account', 35)">
+                        <i class="fas fa-bolt"></i> Auto Payment
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closePaymentModal()">&times;</button>
+            
+            <h2 class="modal-title">Auto Payment - Touch 'n Go</h2>
+            
+            <div class="payment-details">
+                <div class="detail-row">
+                    <span>Perkhidmatan:</span>
+                    <span id="selectedService">Unbanned WhatsApp</span>
+                </div>
+                <div class="detail-row">
+                    <span>Jumlah:</span>
+                    <span id="paymentAmount" class="product-price">RM 25.00</span>
+                </div>
+                <div class="detail-row">
+                    <span>Kaedah Bayaran:</span>
+                    <span>Touch 'n Go E-Wallet</span>
+                </div>
+                <div class="detail-row">
+                    <span>Status:</span>
+                    <span style="color: #fbbf24;">Menunggu Pembayaran</span>
+                </div>
+            </div>
+            
+            <div class="qr-section">
+                <h3 style="color: #333; margin-bottom: 15px;">Scan QR Code untuk Bayar</h3>
+                <div class="qr-placeholder">
+                    <div>QR CODE</div>
+                    <div style="font-size: 12px; margin-top: 10px;">Touch 'n Go</div>
+                </div>
+                <p style="color: #666; margin-top: 10px;">Scan kod QR menggunakan aplikasi Touch 'n Go eWallet</p>
+            </div>
+            
+            <div class="account-info">
+                <h3 style="margin-bottom: 10px;">ATAU Bayar ke Akaun</h3>
+                <p style="font-size: 18px; font-weight: bold;">NO AKAUN NGO: 100807472080</p>
+                <p style="margin-top: 10px; font-size: 14px;">Sila buat pembayaran dan screenshot resit</p>
+            </div>
+            
+            <button class="auto-pay-btn" onclick="processPayment()">
+                <i class="fas fa-check-circle"></i> Saya Sudah Bayar
+            </button>
+        </div>
+    </div>
+    
+    <!-- QR Payment Modal -->
+    <div class="modal" id="qrModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeQRModal()">&times;</button>
+            
+            <h2 class="modal-title">Bayar dengan QR Code</h2>
+            
+            <div class="qr-section">
+                <h3 style="color: #333; margin-bottom: 15px;">Scan QR Code Touch 'n Go</h3>
+                <div class="qr-placeholder">
+                    <div>https://qrco.de/bgXav3</div>
+                    <div style="font-size: 12px; margin-top: 10px;">Touch 'n Go E-Wallet</div>
+                </div>
+                <p style="color: #666; margin-top: 10px;">Scan kod QR di atas menggunakan aplikasi Touch 'n Go eWallet</p>
+            </div>
+            
+            <div class="account-info">
+                <h3 style="margin-bottom: 10px;">Link QR Code:</h3>
+                <p style="font-size: 16px; word-break: break-all;">https://qrco.de/bgXav3</p>
+                <p style="margin-top: 15px; font-size: 14px;">Anda juga boleh klik link di atas untuk pembayaran</p>
+            </div>
+            
+            <button class="auto-pay-btn" onclick="closeQRModal()">
+                <i class="fas fa-check"></i> Tutup
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Auto Payment E-Wallet System | Tema Anime Gojo & Venus</p>
+        <p>Dibangunkan oleh <span class="developer">BOY SHOP 2025</span></p>
+    </footer>
+
+    <script>
+        // Data produk yang dipilih
+        let selectedProduct = {
+            name: "Unbanned WhatsApp",
+            price: 25
+        };
+        
+        // Tampilkan modal pembayaran
+        function showPaymentModal() {
+            document.getElementById('paymentModal').style.display = 'flex';
+            updatePaymentDetails();
+        }
+        
+        // Tutup modal pembayaran
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        // Tampilkan modal QR
+        function showQRPayment() {
+            document.getElementById('qrModal').style.display = 'flex';
+        }
+        
+        // Tutup modal QR
+        function closeQRModal() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+        
+        // Pilih produk
+        function selectProduct(name, price) {
+            selectedProduct = { name, price };
+            showPaymentModal();
+        }
+        
+        // Update detail pembayaran
+        function updatePaymentDetails() {
+            document.getElementById('selectedService').textContent = selectedProduct.name;
+            document.getElementById('paymentAmount').textContent = `RM ${selectedProduct.price.toFixed(2)}`;
+        }
+        
+        // Proses pembayaran
+        function processPayment() {
+            const currentBalance = parseFloat(document.getElementById('balanceAmount').textContent.replace('RM ', ''));
+            const newBalance = currentBalance - selectedProduct.price;
+            
+            if (newBalance >= 0) {
+                document.getElementById('balanceAmount').textContent = `RM ${newBalance.toFixed(2)}`;
+                alert(`Pembayaran berhasil! ${selectedProduct.name} telah dibeli.`);
+                closePaymentModal();
+                
+                // Simulasikan pengurangan baki dengan animasi
+                const balanceElement = document.getElementById('balanceAmount');
+                balanceElement.style.color = '#ef4444';
+                setTimeout(() => {
+                    balanceElement.style.color = '';
+                }, 1000);
+            } else {
+                alert('Baki tidak mencukupi! Sila top up e-wallet anda.');
+            }
+        }
+        
+        // Refresh baki
+        document.getElementById('refreshBalance').addEventListener('click', function() {
+            const balanceElement = document.getElementById('balanceAmount');
+            const currentBalance = parseFloat(balanceElement.textContent.replace('RM ', ''));
+            const newBalance = currentBalance + 50; // Tambah RM 50 untuk simulasi
+            
+            balanceElement.textContent = `RM ${newBalance.toFixed(2)}`;
+            
+            // Animasi refresh
+            this.innerHTML = '<i class="fas fa-check"></i> Disegarkan';
+            this.style.background = 'rgba(34, 197, 94, 0.2)';
+            this.style.color = '#22c55e';
+            
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-sync-alt"></i> Segar Semula';
+                this.style.background = 'rgba(139, 92, 246, 0.2)';
+                this.style.color = 'var(--accent)';
+            }, 2000);
+        });
+        
+        // Tutup modal jika klik di luar
+        window.onclick = function(event) {
+            const paymentModal = document.getElementById('paymentModal');
+            const qrModal = document.getElementById('qrModal');
+            
+            if (event.target == paymentModal) {
+                closePaymentModal();
+            }
+            
+            if (event.target == qrModal) {
+                closeQRModal();
+            }
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("AnimePay E-Wallet loaded!");
+            console.log("Dibangunkan oleh BOY SHOP 2025");
+        });
+    </script>
+</body>
+</html>
